@@ -37,8 +37,8 @@ export default function HeroSection() {
           </div>
         </div>
         <p className="font-label-md text-label-md text-on-surface-variant">
-          CodePro runs at St Joseph&apos;s as AetherCode. Production totals as of 19 October 2026.{' '}
-          <a href="https://grafana.stjosephsplacements.in/public-dashboards/b65e72b16769417c803e9001efa06da8" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">View AetherCode metrics</a>
+          CodePro runs at St Joseph&apos;s. Production totals as of 19 October 2026.{' '}
+          <a href="https://grafana.stjosephsplacements.in/public-dashboards/b65e72b16769417c803e9001efa06da8" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">View live metrics</a>
         </p>
       </div>
       <div className="relative w-full rounded-xl border border-outline-variant bg-surface overflow-hidden shadow-2xl min-w-0">
