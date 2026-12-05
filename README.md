@@ -1,156 +1,127 @@
-# CodePro - Online Code Execution Engine
+<h1 align="center">CodePro</h1>
 
-CodePro is a high-performance, full-stack online code execution engine and competitive programming platform. It leverages **Judge0** for secure code execution, **BullMQ** + **Redis** for robust background job processing, and **React** for a seamless user experience.
+<p align="center">
+  The code execution engine running in production for the placement coding platform at St. Joseph's.<br>
+  Students submit code, a queue feeds Judge0 workers, and results stream back live.
+</p>
 
-## 🚀 Features
+<p align="center">
+  <a href="https://grafana.stjosephsplacements.in/public-dashboards/b65e72b16769417c803e9001efa06da8">Live metrics</a> &nbsp;|&nbsp;
+  <a href="#architecture">Architecture</a> &nbsp;|&nbsp;
+  <a href="#run-it-locally">Run it locally</a> &nbsp;|&nbsp;
+  <a href="#known-issues">Known issues</a>
+</p>
 
-- **Robust Code Execution**: Compiles and runs code securely using the Judge0 API.
-- **Asynchronous Processing**: Uses BullMQ and Redis to queue and process code submissions, ensuring the server stays responsive under load.
-- **Real-Time Updates**: Provides real-time execution status and results to the client using Server-Sent Events (SSE) or polling.
-- **Test Case Evaluation**: Supports sample and hidden test cases, providing immediate feedback on correctness (Accepted, Wrong Answer, Time Limit Exceeded, Runtime Error, etc.).
-- **Modern UI/UX**: Built with React, Vite, and Monaco Editor for a rich, IDE-like coding experience in the browser.
+<p align="center">
+  <img alt="Node.js + Express" src="https://img.shields.io/badge/Node.js-Express-339933?style=flat-square&logo=nodedotjs">
+  <img alt="React 19 + Vite" src="https://img.shields.io/badge/React%2019-Vite-61DAFB?style=flat-square&logo=react">
+  <img alt="BullMQ + Redis" src="https://img.shields.io/badge/BullMQ-Redis-DC382D?style=flat-square&logo=redis">
+  <img alt="Judge0" src="https://img.shields.io/badge/Judge0-sandbox-111827?style=flat-square">
+</p>
 
-## 🛠️ Technology Stack
+CodePro is a code execution engine and online judge. The API accepts a submission with its test cases, puts it on a BullMQ queue, and a separate worker process runs it on Judge0, compares the output with the expected output, and reports a verdict (Accepted, Wrong Answer, Time Limit Exceeded, Runtime Error and so on). The browser follows progress over Server-Sent Events.
 
-### System Architecture
+## What I built
+
+The college platform is a shared project. **I built the coding engine**: the execution API, the queue and worker, the Judge0 integration, test-case evaluation and the live result stream. This repository is that engine plus a reference React client. Its `main` branch is what runs in production.
+
+## Status
+
+- **In production** at St. Joseph's, used for placement drives.
+- Production setup (as I run it): one college server behind Cloudflare (DNS and TLS) with nginx in front, roughly 16 to 32 Judge0 worker containers and 4 to 5 Node.js backend nodes, all in Docker.
+- Usage numbers below are copied from the live Grafana dashboard and dated. They are a snapshot, not a live counter.
+
+## Running in production
+
+Snapshot from **18 October 2026**:
+
+| Metric | Value |
+|---|---|
+| Judge runs, all time | 41,350 |
+| Submissions, all time | 16,220 |
+| Tests taken, all time | 1,883 |
+| Registered students | 814 |
+| Active workers (DB) at capture | 8 |
+| API latency p95, `/metrics`, last hour | 7.5 to 9.5 ms |
+
+<a href="https://grafana.stjosephsplacements.in/public-dashboards/b65e72b16769417c803e9001efa06da8"><img src="docs/production/live_pulse_totals.png" alt="Grafana: all-time totals and active workers"></a>
+
+<sub>All-time counters and worker count.</sub>
+
+<a href="https://grafana.stjosephsplacements.in/public-dashboards/b65e72b16769417c803e9001efa06da8"><img src="docs/production/judge_engine_latency_infra.png" alt="Grafana: request rate, p95 latency, CPU, memory, nginx connections"></a>
+
+<sub>Request rate, p95 latency, CPU, memory and nginx connections. The p95 figure is the engine's own `/metrics` endpoint, not the full submit-to-verdict time.</sub>
+
+## Architecture
 
 ```mermaid
 graph TD
-    Client[React Client] <-->|REST API & SSE| Express[Express Server]
-    Express -->|Job Enqueue| Redis[(Redis / BullMQ)]
-    Worker[Worker Process] <-->|Dequeue Jobs| Redis
-    Worker -->|Code Execution| Judge0[Judge0 API]
-    Judge0 -->|Status Polling| Worker
-    Worker -->|Update Job Results| Redis
-    Express <-->|Read/Write| DB[(PostgreSQL / Neon)]
+    Client[React client] <-->|REST + SSE| API[Express API]
+    API -->|enqueue job| Redis[(Redis / BullMQ)]
+    Worker[Worker process] <-->|dequeue| Redis
+    Worker -->|submit code| Judge0[Judge0]
+    Judge0 -->|status poll| Worker
+    Worker -->|results| Redis
+    API <-->|read/write| DB[(PostgreSQL)]
 ```
 
-### Frontend (Client)
-- **Framework**: React 19 + TypeScript + Vite
-- **State Management**: Zustand
-- **Code Editor**: Monaco Editor (`@monaco-editor/react`)
-- **Styling**: Vanilla CSS / modern UI approaches
+1. The client posts code and test cases. The API enqueues a job and returns a job ID.
+2. The client opens an SSE stream for that ID.
+3. A worker (`server/src/worker.ts`) takes the job, sends it to Judge0 and polls until it finishes.
+4. The worker evaluates the output against the test cases (sample and hidden) and writes the verdict.
+5. The API streams the verdict to the client.
 
-### Backend (Server)
-- **Framework**: Node.js + Express + TypeScript
-- **Queue System**: BullMQ + ioredis (Redis)
-- **Code Execution**: Judge0 API
-- **Database**: PostgreSQL (pg), configured to work with Neon serverless Postgres
-- **Architecture**: Modular services including `judge0Service`, `executionService`, and `workerService` for background processing.
+Why a queue: submissions arrive in bursts during an exam, and the API should keep answering while Judge0 workers drain the backlog.
 
-### Infrastructure
-- **Docker**: Containerized backend and frontend components (`docker-compose.yml` included).
-
-## 📂 Project Structure
+<details>
+<summary><b>Repository structure</b></summary>
 
 ```
-CodePro/
-├── client/                 # React frontend application
-│   ├── src/                # Frontend source code (components, store, styles)
-│   ├── index.html          # Entry HTML
-│   ├── package.json        # Frontend dependencies
-│   └── vite.config.ts      # Vite configuration
-├── server/                 # Express backend application
-│   ├── src/                # Backend source code
-│   │   ├── config/         # App configuration & constants
-│   │   ├── controllers/    # Route controllers
-│   │   ├── services/       # Core logic (Judge0 integration, BullMQ worker)
-│   │   ├── routes/         # API routes
-│   │   ├── utils/          # Storage, SSE helpers
-│   │   ├── index.ts        # Express server entry point
-│   │   └── worker.ts       # Standalone worker process for BullMQ
-│   ├── package.json        # Backend dependencies
-│   └── Dockerfile          # Backend Docker config
-├── docker-compose.yml      # Docker compose configuration for local deployment
-└── README.md               # This file
+codepro/
+├── client/              # React 19 + Vite + TypeScript, Monaco editor, Zustand
+├── server/
+│   └── src/
+│       ├── controllers/ # auth, execution, problems, SSE, system
+│       ├── services/    # judge0Service, executionService, workerService
+│       ├── config/      # constants, queue setup
+│       ├── db/          # connection, migrate, seed
+│       ├── middlewares/ # auth
+│       ├── routes/
+│       ├── utils/       # SSE, storage, cleanup
+│       ├── index.ts     # API entry
+│       └── worker.ts    # standalone BullMQ worker
+├── docs/production/     # Grafana screenshots
+└── docker-compose.yml
 ```
+</details>
 
-## ⚙️ How It Works
+## Run it locally
 
-```mermaid
-sequenceDiagram
-    participant User as React Client
-    participant API as Express Server
-    participant Queue as Redis (BullMQ)
-    participant Worker as Worker Process
-    participant Judge0 as Judge0 API
+You need Node.js 18+, Redis, PostgreSQL and a reachable Judge0 instance.
 
-    User->>API: 1. Submit Code + Test Cases
-    API->>Queue: 2. Enqueue Job
-    API-->>User: Return Job ID
-    User->>API: 3. Connect to SSE (Server-Sent Events)
-    Queue->>Worker: 4. Dequeue and Process Job
-    Worker->>Judge0: 5. Submit Execution Payload
-    Judge0-->>Worker: Return Execution Token
-    loop Polling
-        Worker->>Judge0: 6. Poll Execution Status
-        Judge0-->>Worker: Return Status Data
-    end
-    Worker->>Worker: 7. Evaluate against Test Cases
-    Worker->>Queue: 8. Update Job Status & Results
-    API->>User: 9. Stream Results via SSE
-```
-
-1. **Submission**: The user writes code in the Monaco Editor and submits it.
-2. **Queueing**: The frontend sends the payload to the backend, which enqueues a job in BullMQ (backed by Redis) and returns a unique `jobId`.
-3. **Execution**: A background worker (running `server/src/worker.ts`) picks up the job, formats the payload (including test cases), and submits it to the Judge0 API.
-4. **Polling Judge0**: The worker polls Judge0 for the execution status. Once complete, it evaluates the stdout against expected outputs (test cases).
-5. **Result Delivery**: The job is marked as complete in Redis, and the backend delivers the results to the client via SSE (or polling).
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js (v18+)
-- Redis (running locally or accessible via URL)
-- PostgreSQL (or Neon DB instance)
-- Judge0 instance (or public API access)
-
-### 1. Clone the repository
-Make sure you are in the project root (`CodePro`).
-
-### 2. Backend Setup
 ```bash
+# API
 cd server
 npm install
-# Create a .env file based on environment requirements (Redis URL, Judge0 URL, DB connection)
+# create .env with the Redis URL, Judge0 URL and database connection
 npm run dev
-# In a separate terminal, start the worker
-npm run dev:worker
-```
 
-### 3. Frontend Setup
-```bash
+# worker (second terminal)
+npm run dev:worker
+
+# client (third terminal)
 cd client
 npm install
 npm run dev
 ```
 
-### 4. Docker Deployment
-You can also run the application using Docker Compose:
-```bash
-docker-compose up --build
-```
-This will start the backend (API + Worker) and frontend (served via Nginx) containers.
+## Known issues
 
-## 🟢 Running in production
+1. `docker-compose.yml` points at a `./backend` directory, but this repository uses `server/`. Fix the build context before using Compose.
+2. There is no automated test suite in this repository yet.
+3. There is no `.env.example` listing the required variables.
+4. The numbers above are a dated snapshot and will drift from the live dashboard.
 
-This engine runs inside **CodePro**, a college placement coding platform operated by St. Joseph's Placements. The dashboard below is CodePro's — it monitors the engine live in production.
+## License
 
-[Live metrics (CodePro production)](https://grafana.stjosephsplacements.in/public-dashboards/b65e72b16769417c803e9001efa06da8)
-
-As of the screenshots taken on **18 October 2026**:
-
-- **Total Judge Runs (all time):** 41,350 — the total number of code executions sent to Judge0 since the platform launched.
-- **Total Submissions (all time):** 16,220 — the number of student code submissions processed end-to-end through the BullMQ queue.
-- **Total Tests Taken (all time):** 1,883 — the number of full exam attempts completed on the platform.
-- **Workers Active (DB):** 8 — background worker processes registered and polling the queue at the time of capture.
-- **Registered Students:** 814 — total student accounts on the platform.
-- **API Latency p95 by Path (last 1 hour):** 7.5 – 9.5 ms — 95th-percentile response time on the `/metrics` endpoint of the execution engine.
-
----
-
-[![Live Pulse — totals](docs/production/live_pulse_totals.png)](https://grafana.stjosephsplacements.in/public-dashboards/b65e72b16769417c803e9001efa06da8)
-*Live Pulse panel: all-time counters and active worker count.*
-
-[![Judge Engine — API latency and infrastructure](docs/production/judge_engine_latency_infra.png)](https://grafana.stjosephsplacements.in/public-dashboards/b65e72b16769417c803e9001efa06da8)
-*Judge Engine section: API request rate, p95 latency, CPU, memory, and Nginx active connections.*
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Saravana Priyan C.
