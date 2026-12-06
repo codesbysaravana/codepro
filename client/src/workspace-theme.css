@@ -55,3 +55,28 @@ body { background: #0E0C09; color: #F4EFE2; }
 .leetcode-container .btn-submit { background:#F4EFE2; color:#0E0C09; border:1px solid #F4EFE2; }
 .leetcode-container .btn-submit:hover:not(:disabled) { background: var(--gold); border-color: var(--gold); }
 .leetcode-container button:disabled { opacity:.5; cursor:not-allowed; }
+
+/* Accepted tab */
+.leetcode-container .accepted-panel { padding:28px 24px; gap:20px; }
+.acc-hero { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+.acc-stamp { font-size:64px !important; color:#8FD0A5; border-color:#8FD0A5 !important; padding:6px 22px 10px !important; animation: stampIn .5s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes stampIn { from { transform:rotate(-2deg) scale(1.6); opacity:0; } to { transform:rotate(-2deg) scale(1); opacity:1; } }
+.acc-sub { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:rgba(244,239,226,.55); }
+.acc-metrics { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.acc-metric { background:#120F0A; border:1px solid var(--line); border-radius:16px; padding:18px 20px; }
+.acc-metric-label { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:rgba(244,239,226,.5); margin-bottom:8px; }
+.acc-metric-value { font-family:'Instrument Serif',Georgia,serif; font-size:52px; line-height:1; color:#F4EFE2; }
+.acc-metric-value span { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.15em; color:var(--gold); margin-left:8px; }
+.leetcode-container .sparkline-section { background:#120F0A; border:1px solid var(--line); border-radius:16px; }
+.leetcode-container .sparkline-title, .leetcode-container .sparkline-count, .leetcode-container .sparkline-label { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:rgba(244,239,226,.5); }
+.leetcode-container .sparkline-dot { background: var(--gold); }
+
+/* Submissions tab */
+.leetcode-container .submissions-panel { padding:24px; }
+.leetcode-container .submission-item { display:grid; grid-template-columns:110px 1fr 90px 90px; align-items:center; gap:12px; background:#120F0A; border:1px solid var(--line); border-left:3px solid #E5736A; border-radius:12px; padding:14px 16px; margin-bottom:8px; }
+.leetcode-container .submission-item.accepted { border-left-color:#8FD0A5; }
+.leetcode-container .submission-time, .leetcode-container .submission-lang, .leetcode-container .submission-runtime { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.1em; color:rgba(244,239,226,.55); }
+.leetcode-container .submission-verdict { font-family:'Instrument Serif',Georgia,serif; font-size:22px; color:#E5736A; }
+.leetcode-container .submission-item.accepted .submission-verdict { color:#8FD0A5; }
+.leetcode-container .coming-soon { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:rgba(244,239,226,.4); padding:40px 24px; }
+.leetcode-container .accepted-card { display:none; }

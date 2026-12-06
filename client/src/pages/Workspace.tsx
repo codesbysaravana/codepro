@@ -581,65 +581,20 @@ function Workspace() {
             <div className="accepted-panel">
               {output?.verdict === "Accepted" ? (
                 <>
-                  {/* STATUS HERO CARD */}
-                  <div className="hero-card">
-                    <div className="hero-check-wrapper">
-                      <svg className="hero-check-circle" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="45" className="check-bg" />
-                        <path d="M30 50 L45 65 L70 35" className="check-mark" />
-                      </svg>
-                    </div>
-                    <div className="hero-text">
-                      <h2 className="hero-title">Accepted</h2>
-                      <p className="hero-subtitle">All test cases passed</p>
-                    </div>
+                  {/* VERDICT + MEASURED METRICS (no estimated percentiles) */}
+                  <div className="acc-hero">
+                    <div className="verdict-stamp acc-stamp">Accepted</div>
+                    <p className="acc-sub">All test cases passed</p>
                   </div>
 
-                  {/* RUNTIME GAUGE */}
-                  <div className="gauge-section">
-                    <div className="gauge-wrapper">
-                      <svg className="gauge-svg" viewBox="0 0 200 200">
-                        {/* Background ring */}
-                        <circle
-                          cx="100"
-                          cy="100"
-                          r="80"
-                          fill="none"
-                          stroke="#2a2a2a"
-                          strokeWidth="12"
-                        />
-                        {/* Progress ring */}
-                        <circle
-                          cx="100"
-                          cy="100"
-                          r="80"
-                          fill="none"
-                          stroke="url(#gaugeGradient)"
-                          strokeWidth="12"
-                          strokeLinecap="round"
-                          strokeDasharray={`${(100 - Math.min(95, Math.max(60, 100 - Number(output.time || 0) * 50))) * 5.026} 502.6`}
-                          className="gauge-progress"
-                        />
-                        <defs>
-                          <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor={
-                              Number(output.time || 0) < 0.5 ? "#00b8a3" :
-                                Number(output.time || 0) < 1.5 ? "#ffa116" : "#ef4444"
-                            } />
-                            <stop offset="100%" stopColor={
-                              Number(output.time || 0) < 0.5 ? "#00e5cc" :
-                                Number(output.time || 0) < 1.5 ? "#ffb84d" : "#ff6b6b"
-                            } />
-                          </linearGradient>
-                        </defs>
-                      </svg>
-                      <div className="gauge-center">
-                        <div className="gauge-time">{Number(output.time || 0).toFixed(3)}s</div>
-                        <div className="gauge-label">Runtime</div>
-                      </div>
+                  <div className="acc-metrics">
+                    <div className="acc-metric">
+                      <div className="acc-metric-label">Runtime</div>
+                      <div className="acc-metric-value">{output.time ? `${Math.round(Number(output.time) * 1000)}` : "-"}<span>ms</span></div>
                     </div>
-                    <div className="gauge-percentile">
-                      Faster than {Math.min(95, Math.max(60, 100 - Number(output.time || 0) * 50)).toFixed(0)}% of submissions
+                    <div className="acc-metric">
+                      <div className="acc-metric-label">Memory</div>
+                      <div className="acc-metric-value">{output.memory ? `${(Number(output.memory) / 1024).toFixed(1)}` : "-"}<span>MB</span></div>
                     </div>
                   </div>
 
@@ -664,7 +619,7 @@ function Workspace() {
                         <svg className="sparkline-svg" viewBox="0 0 300 60" preserveAspectRatio="none">
                           {(() => {
                             const acceptedSubs = submissions.filter(s => s.verdict === "Accepted");
-                            const times = acceptedSubs.map(s => Number(s.time || 0));
+                            const times = acceptedSubs.map(s => Number(s.runtime || 0));
                             const maxTime = Math.max(...times, 0.001);
                             const points = times.map((t, i) => ({
                               x: (i / Math.max(times.length - 1, 1)) * 280 + 10,
@@ -676,9 +631,9 @@ function Workspace() {
 
                             return (
                               <>
-                                <path d={pathData} fill="none" stroke="#00b8a3" strokeWidth="2" />
+                                <path d={pathData} fill="none" stroke="#D9A93F" strokeWidth="2" />
                                 {points.map((p, i) => (
-                                  <circle key={i} cx={p.x} cy={p.y} r="3" fill="#00b8a3" />
+                                  <circle key={i} cx={p.x} cy={p.y} r="3" fill="#D9A93F" />
                                 ))}
                               </>
                             );
@@ -709,7 +664,7 @@ function Workspace() {
                       <div className="submission-time">{sub.time}</div>
                       <div className="submission-verdict">{sub.verdict}</div>
                       <div className="submission-lang">{sub.language}</div>
-                      <div className="submission-runtime">{sub.runtime}</div>
+                      <div className="submission-runtime">{Number.isFinite(Number(sub.runtime)) ? `${Math.round(Number(sub.runtime) * 1000)} ms` : sub.runtime}</div>
                     </div>
                   ))}
                 </div>
