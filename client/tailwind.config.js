@@ -8,6 +8,9 @@ export default {
   theme: {
     extend: {
       "colors": {
+        "ink": "#0E0C09",
+        "gold": "#B8862B",
+        "gold-soft": "#E8D3A0",
         "on-background": "#15130F",
         "primary-container": "#E59A12",
         "on-tertiary-fixed": "#001e2d",
@@ -73,6 +76,7 @@ export default {
         "xl": "48px"
       },
       "fontFamily": {
+        "serif-display": ["\"Instrument Serif\"", "Georgia", "serif"],
         "label-md": ["Inter", "sans-serif"],
         "code-md": ["JetBrains Mono", "monospace"],
         "display-lg": ["Inter", "sans-serif"],

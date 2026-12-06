@@ -5,17 +5,17 @@ export default function LandingNavbar() {
   const { user, logout } = useAppStore();
 
   return (
-    <nav className="w-full top-0 sticky z-50 bg-background dark:bg-background border-b border-outline-variant dark:border-outline-variant">
+    <nav className="w-full top-0 sticky z-50 bg-background dark:bg-background border-b border-ink/10">
       <div className="flex justify-between items-center px-lg py-md max-w-container-max mx-auto">
         <div className="flex items-center gap-xl">
-          <Link to="/" className="font-display-lg text-headline-md font-bold text-primary dark:text-primary tracking-tight">CodePro</Link>
+          <Link to="/" className="font-serif-display text-[30px] leading-none text-ink tracking-tight">CodePro<span className="text-gold">.</span></Link>
           <div className="hidden md:flex items-center gap-lg">
-            <Link to="/problems" className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors duration-200">Problems</Link>
-            <Link to="/workspace" className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors duration-200">Compiler</Link>
-            <Link to="/ai" className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors duration-200">AI Assistant</Link>
-            <Link to="/pricing" className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors duration-200">Pricing</Link>
-            <Link to="/docs" className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors duration-200">Docs</Link>
-            <Link to="/community" className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors duration-200">Community</Link>
+            <Link to="/problems" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">Problems</Link>
+            <Link to="/workspace" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">Compiler</Link>
+            <Link to="/ai" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">AI Assistant</Link>
+            <Link to="/pricing" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">Pricing</Link>
+            <Link to="/docs" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">Docs</Link>
+            <Link to="/community" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">Community</Link>
           </div>
         </div>
         <div className="flex items-center gap-md">
@@ -39,7 +39,7 @@ export default function LandingNavbar() {
           ) : (
             <>
               <Link className="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" to="/login">Login</Link>
-              <Link to="/signup" className="font-body-md text-body-md bg-primary text-on-primary px-md py-sm rounded-lg hover:bg-opacity-90 transition-colors font-medium">Sign Up</Link>
+              <Link to="/signup" className="font-body-md text-body-md bg-ink text-background px-lg py-sm rounded-full hover:bg-gold transition-colors font-medium">Sign Up</Link>
             </>
           )}
         </div>
