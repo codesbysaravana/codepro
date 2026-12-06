@@ -5,6 +5,11 @@ import { jobStore } from "../utils/storage.js";
 import { JOB_STATUS, type JobStatus } from "../config/constants.js";
 import { executionQueue } from "../config/queue.js";
 import { pool } from "../db/db.js";
+import {
+  buildSubmissionKey,
+  claimSubmission,
+  releaseSubmission,
+} from "../utils/idempotency.js";
 
 
 /* ------------------------------------------------------------------ */
@@ -124,32 +129,58 @@ export const runCode = async (
 
   const jobId = uuidv4();
 
-  await jobStore.set(jobId, {
-    status: JOB_STATUS.QUEUED,
-    token: null,
-    result: null,
-    error: null,
-    createdAt: Date.now(),
+  // Idempotency: a double click or client retry with the same code returns the
+  // job that is already queued instead of creating a second one.
+  const submissionKey = buildSubmissionKey({
     userId,
-    testCases: allTestCases,
-    sampleTestCases,
-    hiddenTestCases,
+    problemId: String(problemId),
+    languageId: resolvedLanguageId,
     mode: normalizedMode,
+    code,
   });
+  const claim = await claimSubmission(submissionKey, jobId);
+  if (!claim.claimed) {
+    console.log(`[API] Duplicate submission, reusing job ${claim.jobId}`);
+    res.json({
+      job_id: claim.jobId,
+      status: JOB_STATUS.QUEUED,
+      deduplicated: true,
+      message: "Identical submission already in flight. Reusing its job.",
+    });
+    return;
+  }
+
+  try {
+    await jobStore.set(jobId, {
+      status: JOB_STATUS.QUEUED,
+      token: null,
+      result: null,
+      error: null,
+      createdAt: Date.now(),
+      userId,
+      testCases: allTestCases,
+      sampleTestCases,
+      hiddenTestCases,
+      mode: normalizedMode,
+    });
 
 
-  console.log(`[API] Job ${jobId} created and queued for user ${userId}`);
+    console.log(`[API] Job ${jobId} created and queued for user ${userId}`);
 
-  await executionQueue.add("execute", {
-    jobId,
-    code: finalCode,
-    language_id: resolvedLanguageId,
-    userId,
-    allTestCases,
-    sampleTestCases,
-    hiddenTestCases,
-    mode: normalizedMode,
-  });
+    await executionQueue.add("execute", {
+      jobId,
+      code: finalCode,
+      language_id: resolvedLanguageId,
+      userId,
+      allTestCases,
+      sampleTestCases,
+      hiddenTestCases,
+      mode: normalizedMode,
+    });
+  } catch (err) {
+    await releaseSubmission(submissionKey);
+    throw err;
+  }
 
   res.json({
     job_id: jobId,

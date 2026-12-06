@@ -27,3 +27,6 @@ export const CLEANUP_INTERVAL = 5 * 60 * 1000; // 5 minutes
 
 
 
+
+// Idempotency: identical submissions inside this window reuse the same job
+export const IDEMPOTENCY_TTL_SECONDS = 30;
