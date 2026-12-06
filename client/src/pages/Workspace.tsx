@@ -3,6 +3,7 @@ import Editor from "@monaco-editor/react";
 import { Link } from "react-router-dom";
 import Logo from "../components/Logo";
 import "../App.css";
+import "../workspace-theme.css";
 import {
   useAppStore,
   type OutputResult,
@@ -747,12 +748,33 @@ function Workspace() {
             <div className="monaco-editor-container">
               <Editor
                 height="100%"
-                theme="vs-dark"
+                theme="codepro"
+                beforeMount={(monaco) => {
+                  monaco.editor.defineTheme("codepro", {
+                    base: "vs-dark",
+                    inherit: true,
+                    rules: [
+                      { token: "keyword", foreground: "D9A93F" },
+                      { token: "string", foreground: "9CCB9A" },
+                      { token: "number", foreground: "E8D3A0" },
+                      { token: "comment", foreground: "7A7467", fontStyle: "italic" },
+                    ],
+                    colors: {
+                      "editor.background": "#0E0C09",
+                      "editor.lineHighlightBackground": "#17130D",
+                      "editorLineNumber.foreground": "#5C564A",
+                      "editorCursor.foreground": "#D9A93F",
+                      "editor.selectionBackground": "#3A2F17",
+                    },
+                  });
+                }}
                 language={LANGUAGE_MAP[languageId]}
                 value={code}
                 onChange={(value) => setCode(value ?? "")}
                 options={{
                   fontSize: 14,
+                  fontFamily: "'JetBrains Mono', monospace",
+                  padding: { top: 14 },
                   minimap: { enabled: false },
                   scrollBeyondLastLine: false,
                   wordWrap: "on",
@@ -823,26 +845,36 @@ function Workspace() {
                   {isRunning && (
                     <div className="running-indicator">
                       <div className="spinner"></div>
-                      <span>Running your code...</span>
+                      <span>Running your code</span>
+                      <div className="run-steps"><span className="on">Queued</span><span className="on">Judge0 worker</span><span>Verdict</span></div>
                     </div>
                   )}
 
-                  {/* Summary when multiple tests ran */}
-                  {output?.testResults && output.testResults.length > 0 && (
-                    <div className="test-summary">
-                      <div className={`summary-header ${output.passedTests === output.totalTests ? 'all-passed' : 'some-failed'}`}>
-                        {output.passedTests === output.totalTests ? '✓' : '✗'} {output.passedTests}/{output.totalTests} Test Cases Passed
+                  {/* Verdict header with per-case chip strip */}
+                  {!isRunning && (() => {
+                    const cases = testResults.length > 0 ? testResults : (output?.testResults ?? []);
+                    if (!output || cases.length === 0) return null;
+                    const passedCount = cases.filter((c) => c.passed).length;
+                    const allPassed = passedCount === cases.length;
+                    const label = output.verdict || (allPassed ? "Accepted" : "Wrong Answer");
+                    return (
+                      <div className={`verdict-header ${allPassed ? "ok" : "bad"}`}>
+                        <div className="verdict-stamp">{label}</div>
+                        <div className="verdict-sub">
+                          {passedCount}/{cases.length} cases passed
+                          {output.time ? ` · ${Math.round(Number(output.time) * 1000)} ms` : ""}
+                          {output.memory ? ` · ${output.memory} KB` : ""}
+                        </div>
+                        <div className="case-strip">
+                          {cases.map((c, i) => (
+                            <span key={i} className={`case-chip ${c.passed ? "pass" : "fail"}`}>
+                              <i />Case {c.testCase ?? i + 1}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
-
-                  {output?.verdict && typeof output.samplePassedTests !== "undefined" && (
-                    <div className="test-summary">
-                      <div className={`summary-header ${output.samplePassedTests === output.sampleTotalTests ? 'all-passed' : 'some-failed'}`}>
-                        {output.samplePassedTests === output.sampleTotalTests ? '✓' : '✗'} {output.samplePassedTests}/{output.sampleTotalTests} Sample Tests Passed
-                      </div>
-                    </div>
-                  )}
+                    );
+                  })()}
 
                   {/* Test Results with Comparison (RUN only) */}
                   {!output?.verdict && testResults.length > 0 && testResults.map((result, i) => (
@@ -1026,7 +1058,7 @@ function Workspace() {
             disabled={isRunning}
             title="Run code (Ctrl + ')"
           >
-            {isRunning ? "Running..." : "▶ Run"}
+            {isRunning ? "Running..." : "Run"}
           </button>
           <button
             className="btn-submit"

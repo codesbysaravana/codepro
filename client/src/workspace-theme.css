@@ -1,0 +1,57 @@
+/* CodePro workspace theme: ink, ivory, gold. Loaded after App.css. */
+body { background: #0E0C09; color: #F4EFE2; }
+.leetcode-container { background: #0E0C09; color: #F4EFE2; --ivory:#F4EFE2; --gold:#D9A93F; --line:rgba(244,239,226,.10); }
+.leetcode-container .left-panel, .leetcode-container .right-panel, .leetcode-container .sidebar { background:#0E0C09; border-color: var(--line); color:#F4EFE2; }
+.leetcode-container .panel-header, .leetcode-container .editor-header, .leetcode-container .testcase-tabs, .leetcode-container .action-buttons { background:#120F0A; border-color: var(--line); }
+.leetcode-container .editor-header { display:flex; align-items:center; padding:10px 14px; border-bottom:1px solid var(--line); }
+.leetcode-container .menu-btn, .leetcode-container .tab, .leetcode-container .case-btn { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:rgba(244,239,226,.55); background:transparent; border:none; }
+.leetcode-container .tab.active, .leetcode-container .case-btn.active { color: var(--gold); border-bottom:1px solid var(--gold); background:transparent; }
+.leetcode-container .tab:hover, .leetcode-container .menu-btn:hover { color:#F4EFE2; }
+.leetcode-container .problem-title { font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:44px; line-height:1; letter-spacing:-.01em; color:#F4EFE2; margin-bottom:18px; }
+.leetcode-container .difficulty { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.22em; text-transform:uppercase; border:1px solid var(--line); border-radius:999px; padding:4px 10px; margin-left:14px; vertical-align:middle; background:transparent; }
+.leetcode-container .difficulty.easy { color:#8FD0A5; } .leetcode-container .difficulty.medium { color: var(--gold); } .leetcode-container .difficulty.hard { color:#E5736A; }
+.leetcode-container .problem-description, .leetcode-container .constraints, .leetcode-container .example { color:rgba(244,239,226,.78); line-height:1.65; }
+.leetcode-container .example-box, .leetcode-container .testcase-input, .leetcode-container pre { background:#15110B; border:1px solid var(--line); border-radius:12px; color:#F4EFE2; font-family:'JetBrains Mono',monospace; font-size:13px; }
+.leetcode-container .language-select { background:#15110B; color:#F4EFE2; border:1px solid var(--line); border-radius:999px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.15em; text-transform:uppercase; padding:6px 14px; }
+.leetcode-container .code-editor, .leetcode-container .monaco-editor-container { background:#0E0C09; }
+.leetcode-container .resize-handle-horizontal, .leetcode-container .resize-handle-vertical { background: var(--line); }
+.leetcode-container .testcase-section { background:#0E0C09; border-top:1px solid var(--line); }
+.leetcode-container .testcase-label, .leetcode-container .result-section strong { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:rgba(244,239,226,.5); font-weight:400; }
+.leetcode-container .case-btn { padding:6px 12px; margin-right:6px; border-radius:999px; border:1px solid var(--line); }
+.leetcode-container .case-btn.active { border-color: var(--gold); }
+.leetcode-container .no-results { color:rgba(244,239,226,.45); font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.12em; }
+
+/* Verdict header + HackerRank-style case strip */
+.verdict-header { display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; padding:14px 4px 16px; border-bottom:1px solid var(--line); margin-bottom:14px; }
+.verdict-stamp { font-family:'Instrument Serif',Georgia,serif; font-size:34px; line-height:1; padding:4px 14px 6px; border:2px solid; border-radius:6px; transform:rotate(-2deg); }
+.verdict-header.ok .verdict-stamp { color:#8FD0A5; border-color:#8FD0A5; }
+.verdict-header.bad .verdict-stamp { color:#E5736A; border-color:#E5736A; }
+.verdict-sub { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:rgba(244,239,226,.6); }
+.case-strip { display:flex; gap:8px; flex-wrap:wrap; width:100%; margin-top:6px; }
+.case-chip { display:inline-flex; align-items:center; gap:8px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:6px 12px; border-radius:999px; border:1px solid var(--line); color:rgba(244,239,226,.75); background:#120F0A; }
+.case-chip i { width:7px; height:7px; border-radius:50%; background:#8FD0A5; }
+.case-chip.fail { border-color:rgba(229,115,106,.5); } .case-chip.fail i { background:#E5736A; }
+
+/* Result cards as terminal blocks */
+.leetcode-container .result, .leetcode-container .sample-item { background:#120F0A; border:1px solid var(--line); border-radius:14px; margin-bottom:10px; overflow:hidden; }
+.leetcode-container .result-header, .leetcode-container .sample-header { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; padding:10px 14px; background:#17130D; border-bottom:1px solid var(--line); }
+.leetcode-container .status-pass { color:#8FD0A5; } .leetcode-container .status-fail, .leetcode-container .error-text { color:#E5736A; }
+.leetcode-container .actual-pass { color:#8FD0A5; } .leetcode-container .actual-fail { color:#E5736A; }
+.leetcode-container .result-meta { font-family:'JetBrains Mono',monospace; font-size:11px; color:rgba(244,239,226,.5); }
+.leetcode-container .console-output { background:#0A0805; border:1px solid var(--line); border-radius:14px; padding:14px; font-family:'JetBrains Mono',monospace; }
+.leetcode-container .accepted-card { background:#120F0A; border:1px solid rgba(143,208,165,.35); border-radius:14px; }
+
+/* Running state */
+.leetcode-container .running-indicator { display:flex; flex-direction:column; align-items:flex-start; gap:12px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
+.run-steps { display:flex; gap:8px; } .run-steps span { padding:5px 12px; border-radius:999px; border:1px solid var(--line); color:rgba(244,239,226,.35); }
+.run-steps span.on { color:var(--gold); border-color:rgba(217,169,63,.5); }
+.leetcode-container .spinner { border-color: var(--line); border-top-color: var(--gold); }
+
+/* Actions */
+.leetcode-container .action-buttons { display:flex; justify-content:flex-end; gap:10px; padding:12px 16px; border-top:1px solid var(--line); }
+.leetcode-container .btn-run, .leetcode-container .btn-submit { font-family:'Inter',sans-serif; font-weight:500; font-size:14px; padding:10px 24px; border-radius:999px; cursor:pointer; transition:background .2s,color .2s,border-color .2s; }
+.leetcode-container .btn-run { background:transparent; color:#F4EFE2; border:1px solid rgba(244,239,226,.3); }
+.leetcode-container .btn-run:hover:not(:disabled) { border-color:#F4EFE2; }
+.leetcode-container .btn-submit { background:#F4EFE2; color:#0E0C09; border:1px solid #F4EFE2; }
+.leetcode-container .btn-submit:hover:not(:disabled) { background: var(--gold); border-color: var(--gold); }
+.leetcode-container button:disabled { opacity:.5; cursor:not-allowed; }
