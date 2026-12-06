@@ -35,58 +35,36 @@ export default function ProblemsPage() {
     navigate("/workspace");
   };
 
+  const diffClass = (d: string) =>
+    d.toLowerCase() === "easy" ? "text-[#2F7D4F] border-[#2F7D4F]/40"
+    : d.toLowerCase() === "medium" ? "text-gold border-gold/50"
+    : "text-[#B3382F] border-[#B3382F]/40";
+
   return (
     <MainLayout>
       <div className="max-w-container-max mx-auto px-lg py-xl w-full flex-grow">
-        <h1 className="font-display-lg text-headline-md font-bold text-on-surface mb-lg">Problems</h1>
-        
+        <div className="font-code-md text-[11px] uppercase tracking-[0.28em] text-ink/50 mb-md">The archive / {problems.length} problems</div>
+        <h1 className="font-serif-display text-[88px] leading-[0.9] tracking-[-0.02em] text-ink mb-xl">Problems<span className="text-gold">.</span></h1>
+
         {isLoading ? (
-          <div className="flex justify-center items-center h-64">
-            <span className="material-symbols-outlined animate-spin text-primary text-4xl">sync</span>
-          </div>
+          <div className="font-code-md text-[12px] uppercase tracking-[0.22em] text-ink/50 py-xl">Loading</div>
         ) : (
-          <div className="bg-surface rounded-xl border border-outline-variant overflow-hidden">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-surface-container-high border-b border-outline-variant">
-                  <th className="py-md px-lg font-label-md text-on-surface-variant font-semibold">Status</th>
-                  <th className="py-md px-lg font-label-md text-on-surface-variant font-semibold">Title</th>
-                  <th className="py-md px-lg font-label-md text-on-surface-variant font-semibold">Difficulty</th>
-                </tr>
-              </thead>
-              <tbody>
-                {problems.map((problem) => (
-                  <tr 
-                    key={problem.id} 
-                    onClick={() => handleProblemClick(problem.id)}
-                    className="border-b border-outline-variant hover:bg-surface-container-low cursor-pointer transition-colors group"
-                  >
-                    <td className="py-md px-lg text-center w-16">
-                      <span className="material-symbols-outlined text-outline-variant group-hover:text-primary transition-colors">circle</span>
-                    </td>
-                    <td className="py-md px-lg font-body-md text-on-surface group-hover:text-primary transition-colors">
-                      {problem.id}. {problem.title}
-                    </td>
-                    <td className="py-md px-lg font-label-md">
-                      <span className={`px-sm py-xs rounded-full ${
-                        problem.difficulty.toLowerCase() === 'easy' ? 'text-[#00b8a3] bg-[#00b8a3]/10' :
-                        problem.difficulty.toLowerCase() === 'medium' ? 'text-[#ffa116] bg-[#ffa116]/10' :
-                        'text-[#ef4743] bg-[#ef4743]/10'
-                      }`}>
-                        {problem.difficulty}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-                {problems.length === 0 && (
-                  <tr>
-                    <td colSpan={3} className="py-xl text-center text-on-surface-variant font-body-md">
-                      No problems found.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+          <div className="border-t border-ink/15">
+            {problems.map((problem) => (
+              <div
+                key={problem.id}
+                onClick={() => handleProblemClick(problem.id)}
+                className="group grid grid-cols-[64px_1fr_110px_32px] items-center gap-md py-lg border-b border-ink/15 cursor-pointer px-md hover:bg-ink transition-colors duration-300"
+              >
+                <span className="font-code-md text-[11px] uppercase tracking-[0.28em] text-ink/50 group-hover:text-gold-soft">{String(problem.id).padStart(3, "0")}</span>
+                <span className="font-serif-display text-[34px] leading-none text-ink group-hover:text-background">{problem.title}</span>
+                <span className={`font-code-md text-[10px] uppercase tracking-[0.22em] border rounded-full px-md py-xs text-center ${diffClass(problem.difficulty)}`}>{problem.difficulty}</span>
+                <span className="text-gold text-right transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </div>
+            ))}
+            {problems.length === 0 && (
+              <div className="py-xl font-code-md text-[12px] uppercase tracking-[0.22em] text-ink/50">No problems found.</div>
+            )}
           </div>
         )}
       </div>
