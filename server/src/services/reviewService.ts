@@ -17,7 +17,7 @@ export interface ReviewInput {
   };
 }
 
-const MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 const MAX_CODE_CHARS = 8000;
 const MAX_OUTPUT_TOKENS = 700;
 
@@ -78,7 +78,6 @@ export async function generateReview(i: ReviewInput): Promise<{ text: string; st
       generationConfig: {
         maxOutputTokens: MAX_OUTPUT_TOKENS,
         temperature: 0.3,
-        thinkingConfig: { thinkingBudget: 0 },
       },
     },
     { headers: { "x-goog-api-key": key, "Content-Type": "application/json" }, timeout: 20000 }
