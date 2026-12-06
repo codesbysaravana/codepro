@@ -30,3 +30,12 @@ export const CLEANUP_INTERVAL = 5 * 60 * 1000; // 5 minutes
 
 // Idempotency: identical submissions inside this window reuse the same job
 export const IDEMPOTENCY_TTL_SECONDS = 30;
+
+// Backpressure
+// Reject new work with 429 once this many jobs are waiting in the queue.
+export const MAX_QUEUE_DEPTH: number = Number(process.env.MAX_QUEUE_DEPTH ?? 200);
+// Hint sent in Retry-After (seconds) when the queue is full.
+export const QUEUE_FULL_RETRY_AFTER_SECONDS = 5;
+// Per-user limit on POST /run.
+export const RUN_RATE_LIMIT_WINDOW_MS = 60 * 1000;
+export const RUN_RATE_LIMIT_MAX: number = Number(process.env.RUN_RATE_LIMIT_MAX ?? 20);

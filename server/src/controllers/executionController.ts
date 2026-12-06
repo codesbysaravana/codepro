@@ -2,7 +2,12 @@ import { v4 as uuidv4 } from "uuid";
 import { type Request, type Response } from "express";
 
 import { jobStore } from "../utils/storage.js";
-import { JOB_STATUS, type JobStatus } from "../config/constants.js";
+import {
+  JOB_STATUS,
+  MAX_QUEUE_DEPTH,
+  QUEUE_FULL_RETRY_AFTER_SECONDS,
+  type JobStatus,
+} from "../config/constants.js";
 import { executionQueue } from "../config/queue.js";
 import { pool } from "../db/db.js";
 import {
@@ -147,6 +152,22 @@ export const runCode = async (
       deduplicated: true,
       message: "Identical submission already in flight. Reusing its job.",
     });
+    return;
+  }
+
+  // Backpressure: shed load instead of letting the queue grow without bound.
+  const waiting = await executionQueue.getWaitingCount();
+  if (waiting >= MAX_QUEUE_DEPTH) {
+    await releaseSubmission(submissionKey);
+    console.warn(`[API] Queue full (${waiting}/${MAX_QUEUE_DEPTH}), rejecting`);
+    res
+      .status(429)
+      .set("Retry-After", String(QUEUE_FULL_RETRY_AFTER_SECONDS))
+      .json({
+        error: "Server is busy. Try again shortly.",
+        queue_depth: waiting,
+        retry_after_seconds: QUEUE_FULL_RETRY_AFTER_SECONDS,
+      });
     return;
   }
 
