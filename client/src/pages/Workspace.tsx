@@ -334,6 +334,51 @@ function Workspace() {
     };
   }, [isResizingHorizontal, isResizingVertical, setLeftPanelWidth, setEditorPanelHeight, setIsResizingHorizontal, setIsResizingVertical]);
 
+  // ── AI review (hints first) ───────────────────────────────────────────────
+  const [reviewByLevel, setReviewByLevel] = useState<Record<number, string>>({});
+  const [reviewUnlocked, setReviewUnlocked] = useState<number>(1);
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+
+  const requestReview = async (level: 1 | 2 | 3) => {
+    if (!token) {
+      setReviewError("Log in to use the reviewer.");
+      return;
+    }
+    setReviewBusy(true);
+    setReviewError(null);
+    const first = testResults.find((t) => !t.passed);
+    try {
+      const res = await fetch(`${API_BASE}/api/review`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          problemId: currentProblem?.problem_id || currentProblem?.id,
+          languageId,
+          code,
+          level,
+          verdict: output
+            ? {
+                status: output.verdict || output.status,
+                input: first?.input,
+                expected: first?.expected,
+                actual: first?.actual,
+                error: output.stderr || output.compile_output || output.error,
+              }
+            : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Review failed");
+      setReviewByLevel((prev) => ({ ...prev, [level]: data.review }));
+      setReviewUnlocked((u) => Math.max(u, Math.min(3, level + 1)));
+    } catch (err) {
+      setReviewError((err as Error).message);
+    } finally {
+      setReviewBusy(false);
+    }
+  };
+
   const runCode = useCallback(async () => {
     setIsRunning(true);
     setOutput(null);
@@ -527,6 +572,12 @@ function Workspace() {
               Solution
             </button>
             <button
+              className={activeTab === "review" ? "tab active" : "tab"}
+              onClick={() => setActiveTab("review")}
+            >
+              Review
+            </button>
+            <button
               className={activeTab === "submissions" ? "tab active" : "tab"}
               onClick={() => setActiveTab("submissions")}
             >
@@ -645,6 +696,35 @@ function Workspace() {
                 </>
               ) : (
                 <div className="coming-soon">Submit and get Accepted to see stats</div>
+              )}
+            </div>
+          )}
+
+          {activeTab === "review" && (
+            <div className="review-panel">
+              <div className="solution-label">AI review / hints first</div>
+              <div className="review-levels">
+                {([[1, "Nudge"], [2, "Approach"], [3, "Line review"]] as [1 | 2 | 3, string][]).map(([lvl, label]) => (
+                  <button
+                    key={lvl}
+                    className={`review-level ${reviewByLevel[lvl] ? "done" : ""}`}
+                    disabled={reviewBusy || lvl > reviewUnlocked}
+                    onClick={() => requestReview(lvl)}
+                  >
+                    <span>0{lvl}</span>{label}
+                  </button>
+                ))}
+              </div>
+              {reviewError && <div className="review-error">{reviewError}</div>}
+              {reviewBusy && <div className="review-card muted">Reviewing your code</div>}
+              {([1, 2, 3] as const).filter((l) => reviewByLevel[l]).map((l) => (
+                <div key={l} className="review-card">
+                  <div className="review-card-label">{["", "Nudge", "Approach", "Line review"][l]}</div>
+                  <p>{reviewByLevel[l]}</p>
+                </div>
+              ))}
+              {Object.keys(reviewByLevel).length === 0 && !reviewBusy && (
+                <p className="solution-copy">Stuck? Ask for a nudge first. Each level unlocks the next. It never writes the full solution.</p>
               )}
             </div>
           )}
@@ -1011,6 +1091,9 @@ function Workspace() {
 
         {/* Action Buttons */}
         <div className="action-buttons">
+          <button className="btn-review" onClick={() => setActiveTab("review")} title="AI review: hints first">
+            Review
+          </button>
           <button
             className="btn-run"
             onClick={runCode}

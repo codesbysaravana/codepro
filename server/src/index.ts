@@ -12,6 +12,7 @@ import sseRoutes from "./routes/sseRoutes.js";
 import systemRoutes from "./routes/systemRoutes.js";
 import problemRoutes from "./routes/problemRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import reviewRoutes from "./routes/reviewRoutes.js";
 
 // DB 
 import { pool } from "./db/db.js";
@@ -29,6 +30,7 @@ app.use("/", sseRoutes);
 app.use("/", systemRoutes);
 app.use("/", problemRoutes);
 app.use("/", authRoutes);
+app.use("/", reviewRoutes);
 
 app.get("/db", async (_req, res) => {
   const result = await pool.query("SELECT 1");

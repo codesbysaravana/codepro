@@ -87,3 +87,19 @@ body { background: #0E0C09; color: #F4EFE2; }
 .solution-title { font-family:'Instrument Serif',Georgia,serif; font-size:64px; line-height:.95; letter-spacing:-.01em; color:#F4EFE2; }
 .solution-title span { font-style:italic; color:var(--gold); }
 .solution-copy { max-width:420px; color:rgba(244,239,226,.6); line-height:1.6; }
+
+/* AI review */
+.review-panel { padding:28px 24px; display:flex; flex-direction:column; gap:16px; }
+.review-levels { display:flex; gap:8px; flex-wrap:wrap; }
+.review-level { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:#F4EFE2; background:transparent; border:1px solid rgba(244,239,226,.25); border-radius:999px; padding:9px 16px; cursor:pointer; display:flex; gap:10px; }
+.review-level span { color:var(--gold); }
+.review-level:hover:not(:disabled) { border-color:var(--gold); }
+.review-level.done { border-color:rgba(143,208,165,.5); }
+.review-level:disabled { opacity:.35; cursor:not-allowed; }
+.review-card { background:#120F0A; border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:14px; padding:16px 18px; }
+.review-card p { color:rgba(244,239,226,.85); line-height:1.65; white-space:pre-wrap; margin:0; }
+.review-card.muted { color:rgba(244,239,226,.5); font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; }
+.review-card-label { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+.review-error { color:#E5736A; font-family:'JetBrains Mono',monospace; font-size:12px; }
+.leetcode-container .btn-review { background:transparent; color:var(--gold); border:1px solid rgba(217,169,63,.5); font-family:'Inter',sans-serif; font-weight:500; font-size:14px; padding:10px 22px; border-radius:999px; cursor:pointer; }
+.leetcode-container .btn-review:hover { background:var(--gold); color:#0E0C09; }
