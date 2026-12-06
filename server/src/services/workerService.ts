@@ -1,4 +1,4 @@
-import { Worker, type Job } from "bullmq";
+import { Worker, UnrecoverableError, type Job } from "bullmq";
 import { Redis } from "ioredis";
 
 import {
@@ -17,6 +17,7 @@ import {
   buildPayload,
 } from "./judge0Service.js";
 import { tokenToJobId } from "../utils/storage.js";
+import { fullJitterBackoff, jitteredDelay } from "../utils/backoff.js";
 
 /* ------------------------------------------------------------------ */
 /* Types                                                              */
@@ -124,7 +125,7 @@ export const createWorker = (): Worker<WorkerJobData> => {
         let attempts = 0;
 
         while (attempts < MAX_POLL_ATTEMPTS) {
-          await new Promise(r => setTimeout(r, POLL_INTERVAL));
+          await new Promise(r => setTimeout(r, jitteredDelay(POLL_INTERVAL)));
           attempts++;
 
           const data = await getSubmissionStatus(token);
@@ -244,15 +245,26 @@ export const createWorker = (): Worker<WorkerJobData> => {
         });
 
         await tokenToJobId.delete(token);
-        throw new Error("Execution timeout");
+        // A timeout is the user's code being slow. Retrying will not help.
+        throw new UnrecoverableError("Execution timeout");
       } catch (err) {
         const error = err as Error;
         console.error(`[WORKER] Job ${jobId} - ✗ Error:`, error.message);
 
-        await updateJob(jobId, {
-          status: JOB_STATUS.FAILED,
-          error: error.message,
-        });
+        // Only mark FAILED on the last attempt. Earlier failures will be retried.
+        const maxAttempts = job.opts.attempts ?? 1;
+        const finalAttempt =
+          error instanceof UnrecoverableError ||
+          job.attemptsMade + 1 >= maxAttempts;
+
+        if (finalAttempt) {
+          await updateJob(jobId, {
+            status: JOB_STATUS.FAILED,
+            error: error.message,
+          });
+        } else {
+          await updateJob(jobId, { status: JOB_STATUS.QUEUED });
+        }
 
         throw error;
       }
@@ -260,6 +272,9 @@ export const createWorker = (): Worker<WorkerJobData> => {
     {
       connection: workerRedis,
       concurrency: 5,
+      settings: {
+        backoffStrategy: (attemptsMade: number) => fullJitterBackoff(attemptsMade),
+      },
     }
   );
 

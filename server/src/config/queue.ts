@@ -1,5 +1,6 @@
 import { Queue } from "bullmq";
 import { Redis, type RedisOptions } from "ioredis";
+import { JOB_MAX_ATTEMPTS } from "./constants.js";
 
 /* ------------------------------------------------------------------ */
 /* Redis Configuration                                                 */
@@ -36,6 +37,13 @@ redis.on("error", (err: Error) => {
 
 export const executionQueue = new Queue("execution-queue", {
   connection: redis,
+  defaultJobOptions: {
+    attempts: JOB_MAX_ATTEMPTS,
+    // "custom" is resolved by the worker's backoffStrategy (full jitter)
+    backoff: { type: "custom" },
+    removeOnComplete: { age: 60 * 60, count: 1000 },
+    removeOnFail: { age: 24 * 60 * 60 },
+  },
 });
 
 /* ------------------------------------------------------------------ */

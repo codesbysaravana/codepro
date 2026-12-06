@@ -39,3 +39,10 @@ export const QUEUE_FULL_RETRY_AFTER_SECONDS = 5;
 // Per-user limit on POST /run.
 export const RUN_RATE_LIMIT_WINDOW_MS = 60 * 1000;
 export const RUN_RATE_LIMIT_MAX: number = Number(process.env.RUN_RATE_LIMIT_MAX ?? 20);
+
+// Retries with exponential backoff and full jitter
+export const JOB_MAX_ATTEMPTS = 3;
+export const BACKOFF_BASE_MS = 1000;
+export const BACKOFF_CAP_MS = 15000;
+// Poll interval varies by +/- this fraction so workers do not hit Judge0 in lockstep.
+export const POLL_JITTER_FRACTION = 0.2;
