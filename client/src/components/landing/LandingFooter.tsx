@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Logo from "../Logo";
 
 const links: [string, string][] = [
   ["Product", "/"],
@@ -13,9 +14,9 @@ export default function LandingFooter() {
   return (
     <footer className="w-full bg-ink text-background mt-auto overflow-hidden">
       <div className="max-w-container-max mx-auto px-lg pt-xl flex flex-col md:flex-row justify-between gap-lg">
-        <p className="font-serif-display text-[32px] md:text-[44px] leading-[1.05] max-w-md">
+        <div className="flex flex-col gap-md"><Logo size={44} variant="dark" /><p className="font-serif-display text-[32px] md:text-[44px] leading-[1.05] max-w-md">
           Write it. <span className="text-gold-soft italic">Run it.</span> Get the verdict.
-        </p>
+        </p></div>
         <nav className="flex flex-wrap md:flex-col gap-x-lg gap-y-sm md:items-end">
           {links.map(([label, to]) => (
             <Link key={label} to={to} className="font-code-md text-[11px] uppercase tracking-[0.28em] text-background/60 hover:text-gold-soft transition-colors">

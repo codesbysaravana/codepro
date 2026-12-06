@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import Editor from "@monaco-editor/react";
+import { Link } from "react-router-dom";
+import Logo from "../components/Logo";
 import "../App.css";
 import {
   useAppStore,
@@ -727,6 +729,7 @@ function Workspace() {
       {/* Right Panel - Code Editor */}
       <div className="right-panel" ref={rightPanelRef}>
         <div className="editor-header">
+          <Link to="/" title="CodePro home" style={{ display: "flex", marginRight: 12 }}><Logo size={26} /></Link>
           <select
             value={languageId}
             onChange={(e) => handleLanguageChange(e.target.value)}

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Logo from "../Logo";
 import { useAppStore } from "../../store/useAppStore";
 
 export default function LandingNavbar() {
@@ -8,7 +9,7 @@ export default function LandingNavbar() {
     <nav className="w-full top-0 sticky z-50 bg-background dark:bg-background border-b border-ink/10">
       <div className="flex justify-between items-center px-lg py-md max-w-container-max mx-auto">
         <div className="flex items-center gap-xl">
-          <Link to="/" className="font-serif-display text-[30px] leading-none text-ink tracking-tight">CodePro<span className="text-gold">.</span></Link>
+          <Link to="/" className="flex items-center gap-sm font-serif-display text-[30px] leading-none text-ink tracking-tight"><Logo size={32} /><span>CodePro<span className="text-gold">.</span></span></Link>
           <div className="hidden md:flex items-center gap-lg">
             <Link to="/problems" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">Problems</Link>
             <Link to="/workspace" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">Compiler</Link>
