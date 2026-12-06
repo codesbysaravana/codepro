@@ -1,23 +1,35 @@
 import { Link } from "react-router-dom";
 
+const links: [string, string][] = [
+  ["Product", "/"],
+  ["Docs", "/docs"],
+  ["API", "/docs"],
+  ["GitHub", "#"],
+  ["Discord", "/community"],
+  ["Contact", "#"],
+];
+
 export default function LandingFooter() {
   return (
-    <footer className="w-full bg-surface-container-lowest dark:bg-surface-container-lowest border-t border-outline-variant dark:border-outline-variant mt-auto">
-      <div className="flex flex-col md:flex-row justify-between items-center px-lg py-xl max-w-container-max mx-auto gap-md md:gap-0">
-        <div className="font-display-lg text-headline-md font-bold text-primary tracking-tight">
-          CodePro
-        </div>
-        <div className="flex flex-wrap justify-center gap-lg">
-          <Link to="/" className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary transition-colors duration-200">Product</Link>
-          <Link to="/docs" className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary transition-colors duration-200">Docs</Link>
-          <Link to="/docs" className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary transition-colors duration-200">API</Link>
-          <a className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">GitHub</a>
-          <Link to="/community" className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary transition-colors duration-200">Discord</Link>
-          <a className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">Contact</a>
-        </div>
-        <div className="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant">
-          © 2024 CodePro Inc. Built for performance.
-        </div>
+    <footer className="w-full bg-ink text-background mt-auto overflow-hidden">
+      <div className="max-w-container-max mx-auto px-lg pt-xl flex flex-col md:flex-row justify-between gap-lg">
+        <p className="font-serif-display text-[32px] md:text-[44px] leading-[1.05] max-w-md">
+          Write it. <span className="text-gold-soft italic">Run it.</span> Get the verdict.
+        </p>
+        <nav className="flex flex-wrap md:flex-col gap-x-lg gap-y-sm md:items-end">
+          {links.map(([label, to]) => (
+            <Link key={label} to={to} className="font-code-md text-[11px] uppercase tracking-[0.28em] text-background/60 hover:text-gold-soft transition-colors">
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+      <div className="max-w-container-max mx-auto px-lg mt-xl flex justify-between font-code-md text-[10px] uppercase tracking-[0.28em] text-background/40">
+        <span>© 2026 CodePro</span>
+        <span>Built for performance</span>
+      </div>
+      <div aria-hidden className="select-none font-serif-display leading-[0.78] tracking-[-0.03em] text-center whitespace-nowrap text-gold text-[30vw] -mb-[0.13em] mt-md">
+        CodePro
       </div>
     </footer>
   );

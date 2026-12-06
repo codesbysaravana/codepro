@@ -1,27 +1,37 @@
 export default function FeaturesSection() {
   return (
-    <section className="max-w-container-max mx-auto px-lg py-xl border-t border-outline-variant border-opacity-50">
+    <section className="max-w-container-max mx-auto px-lg py-xl border-t border-ink/15">
+      <div className="font-code-md text-[11px] uppercase tracking-[0.28em] text-ink/50 mb-lg">The engine / three things</div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-lg">
-        <div className="bg-surface border border-outline-variant rounded-xl p-lg hover:border-primary transition-colors group">
-          <div className="w-12 h-12 rounded-lg bg-surface-container border border-outline-variant flex items-center justify-center mb-md group-hover:bg-primary group-hover:bg-opacity-10 transition-colors">
-            <span className="material-symbols-outlined text-primary">bolt</span>
+        <div className="group bg-transparent border border-ink/15 rounded-2xl p-lg min-h-[300px] flex flex-col gap-xl hover:bg-ink hover:border-ink transition-colors duration-300">
+          <div className="flex items-center justify-between">
+            <span className="font-code-md text-[11px] uppercase tracking-[0.28em] text-ink/50 group-hover:text-gold-soft transition-colors">01</span>
+            <span className="material-symbols-outlined text-gold">bolt</span>
           </div>
-          <h3 className="font-headline-md text-body-lg font-semibold text-on-surface mb-sm">Fast Cloud Execution</h3>
-          <p className="font-body-md text-body-md text-on-surface-variant">Compile and run code in milliseconds. Our distributed infrastructure ensures minimal latency regardless of your location.</p>
+          <div>
+            <h3 className="font-serif-display text-[36px] leading-[1.05] text-ink group-hover:text-background mb-sm transition-colors">Fast Cloud Execution</h3>
+            <p className="font-body-md text-body-md text-ink/65 group-hover:text-background/70 transition-colors">Compile and run code in milliseconds. Our distributed infrastructure ensures minimal latency regardless of your location.</p>
+          </div>
         </div>
-        <div className="bg-surface border border-outline-variant rounded-xl p-lg hover:border-primary transition-colors group">
-          <div className="w-12 h-12 rounded-lg bg-surface-container border border-outline-variant flex items-center justify-center mb-md group-hover:bg-primary group-hover:bg-opacity-10 transition-colors">
-            <span className="material-symbols-outlined text-primary">language</span>
+        <div className="group bg-transparent border border-ink/15 rounded-2xl p-lg min-h-[300px] flex flex-col gap-xl hover:bg-ink hover:border-ink transition-colors duration-300">
+          <div className="flex items-center justify-between">
+            <span className="font-code-md text-[11px] uppercase tracking-[0.28em] text-ink/50 group-hover:text-gold-soft transition-colors">02</span>
+            <span className="material-symbols-outlined text-gold">language</span>
           </div>
-          <h3 className="font-headline-md text-body-lg font-semibold text-on-surface mb-sm">Multi-language Support</h3>
-          <p className="font-body-md text-body-md text-on-surface-variant">Choose from the languages available in the workspace.</p>
+          <div>
+            <h3 className="font-serif-display text-[36px] leading-[1.05] text-ink group-hover:text-background mb-sm transition-colors">Multi-language Support</h3>
+            <p className="font-body-md text-body-md text-ink/65 group-hover:text-background/70 transition-colors">Choose from the languages available in the workspace.</p>
+          </div>
         </div>
-        <div className="bg-surface border border-outline-variant rounded-xl p-lg hover:border-primary transition-colors group">
-          <div className="w-12 h-12 rounded-lg bg-surface-container border border-outline-variant flex items-center justify-center mb-md group-hover:bg-primary group-hover:bg-opacity-10 transition-colors">
-            <span className="material-symbols-outlined text-primary">shield_lock</span>
+        <div className="group bg-transparent border border-ink/15 rounded-2xl p-lg min-h-[300px] flex flex-col gap-xl hover:bg-ink hover:border-ink transition-colors duration-300">
+          <div className="flex items-center justify-between">
+            <span className="font-code-md text-[11px] uppercase tracking-[0.28em] text-ink/50 group-hover:text-gold-soft transition-colors">03</span>
+            <span className="material-symbols-outlined text-gold">shield_lock</span>
           </div>
-          <h3 className="font-headline-md text-body-lg font-semibold text-on-surface mb-sm">Secure Sandbox</h3>
-          <p className="font-body-md text-body-md text-on-surface-variant">Every execution runs in an isolated, secure container preventing memory leaks, malicious code, and resource exhaustion.</p>
+          <div>
+            <h3 className="font-serif-display text-[36px] leading-[1.05] text-ink group-hover:text-background mb-sm transition-colors">Secure Sandbox</h3>
+            <p className="font-body-md text-body-md text-ink/65 group-hover:text-background/70 transition-colors">Every execution runs in an isolated, secure container preventing memory leaks, malicious code, and resource exhaustion.</p>
+          </div>
         </div>
       </div>
     </section>
