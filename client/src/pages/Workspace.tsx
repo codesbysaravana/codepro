@@ -650,7 +650,11 @@ function Workspace() {
           )}
 
           {activeTab === "solutions" && (
-            <div className="coming-soon">Solutions coming soon...</div>
+            <div className="solution-empty">
+              <div className="solution-label">Solution</div>
+              <div className="solution-title">Write-ups are <span>coming.</span></div>
+              <p className="solution-copy">Approach, complexity and a clean reference solution for each problem will live here.</p>
+            </div>
           )}
 
           {activeTab === "submissions" && (

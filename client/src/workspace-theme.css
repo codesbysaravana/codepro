@@ -80,3 +80,10 @@ body { background: #0E0C09; color: #F4EFE2; }
 .leetcode-container .submission-item.accepted .submission-verdict { color:#8FD0A5; }
 .leetcode-container .coming-soon { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:rgba(244,239,226,.4); padding:40px 24px; }
 .leetcode-container .accepted-card { display:none; }
+
+/* Solution tab (empty state) */
+.solution-empty { padding:64px 28px; display:flex; flex-direction:column; gap:18px; }
+.solution-label { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:rgba(244,239,226,.45); }
+.solution-title { font-family:'Instrument Serif',Georgia,serif; font-size:64px; line-height:.95; letter-spacing:-.01em; color:#F4EFE2; }
+.solution-title span { font-style:italic; color:var(--gold); }
+.solution-copy { max-width:420px; color:rgba(244,239,226,.6); line-height:1.6; }
