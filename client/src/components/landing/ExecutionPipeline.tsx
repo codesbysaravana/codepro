@@ -1,36 +1,34 @@
+import Icon from "../icons/Icon";
+
 export default function ExecutionPipeline() {
   return (
-    <section className="bg-surface-container-low py-xl border-y border-outline-variant">
-      <div className="max-w-container-max mx-auto px-lg text-center">
-        <h2 className="font-headline-md text-headline-md text-on-surface mb-xl">The Execution Pipeline</h2>
-        <div className="flex flex-col md:flex-row items-center justify-center gap-md md:gap-4 w-full">
-          <div className="flex flex-col items-center bg-surface border border-outline-variant p-md rounded-lg w-full md:w-1/5">
-            <span className="material-symbols-outlined text-on-surface-variant mb-sm">code</span>
-            <span className="font-label-md text-label-md">Write Code</span>
+    <section className="py-xl border-t border-ink/15">
+      <div className="max-w-container-max mx-auto px-lg">
+        <div className="font-code-md text-[11px] uppercase tracking-[0.28em] text-ink/50 mb-lg">The pipeline / five steps</div>
+        <div className="flex flex-col md:flex-row md:items-center gap-md md:gap-0">
+          <div className="flex-1 bg-transparent border border-ink/15 rounded-2xl p-md flex flex-col gap-md hover:border-gold transition-colors">
+            <div className="flex items-center justify-between"><span className="font-code-md text-[11px] uppercase tracking-[0.28em] text-ink/50">01</span><Icon name="code" size={26} className="text-ink" /></div>
+            <div><div className="font-serif-display text-[28px] leading-none text-ink mb-xs">Write Code</div><div className="font-body-md text-[13px] text-ink/60">Python, Java, C++ and more</div></div>
           </div>
-          <span className="material-symbols-outlined text-outline-variant hidden md:block">arrow_forward</span>
-          <span className="material-symbols-outlined text-outline-variant md:hidden">arrow_downward</span>
-          <div className="flex flex-col items-center bg-surface border border-outline-variant p-md rounded-lg w-full md:w-1/5">
-            <span className="material-symbols-outlined text-on-surface-variant mb-sm">terminal</span>
-            <span className="font-label-md text-label-md">Compile</span>
+          <div className="hidden md:block w-6 h-px bg-gold/60 shrink-0" />
+          <div className="flex-1 bg-transparent border border-ink/15 rounded-2xl p-md flex flex-col gap-md hover:border-gold transition-colors">
+            <div className="flex items-center justify-between"><span className="font-code-md text-[11px] uppercase tracking-[0.28em] text-ink/50">02</span><Icon name="compile" size={26} className="text-ink" /></div>
+            <div><div className="font-serif-display text-[28px] leading-none text-ink mb-xs">Compile</div><div className="font-body-md text-[13px] text-ink/60">Source goes to the queue</div></div>
           </div>
-          <span className="material-symbols-outlined text-outline-variant hidden md:block">arrow_forward</span>
-          <span className="material-symbols-outlined text-outline-variant md:hidden">arrow_downward</span>
-          <div className="flex flex-col items-center bg-surface border border-outline-variant p-md rounded-lg w-full md:w-1/5">
-            <span className="material-symbols-outlined text-primary mb-sm icon-fill">rocket_launch</span>
-            <span className="font-label-md text-label-md text-primary">Execute</span>
+          <div className="hidden md:block w-6 h-px bg-gold/60 shrink-0" />
+          <div className="flex-1 bg-transparent border border-ink/15 rounded-2xl p-md flex flex-col gap-md hover:border-gold transition-colors">
+            <div className="flex items-center justify-between"><span className="font-code-md text-[11px] uppercase tracking-[0.28em] text-ink/50">03</span><Icon name="run" size={26} className="text-ink" /></div>
+            <div><div className="font-serif-display text-[28px] leading-none text-ink mb-xs">Execute</div><div className="font-body-md text-[13px] text-ink/60">Judge0 worker picks it up</div></div>
           </div>
-          <span className="material-symbols-outlined text-outline-variant hidden md:block">arrow_forward</span>
-          <span className="material-symbols-outlined text-outline-variant md:hidden">arrow_downward</span>
-          <div className="flex flex-col items-center bg-surface border border-outline-variant p-md rounded-lg w-full md:w-1/5">
-            <span className="material-symbols-outlined text-on-surface-variant mb-sm">bug_report</span>
-            <span className="font-label-md text-label-md">Test Cases</span>
+          <div className="hidden md:block w-6 h-px bg-gold/60 shrink-0" />
+          <div className="flex-1 bg-transparent border border-ink/15 rounded-2xl p-md flex flex-col gap-md hover:border-gold transition-colors">
+            <div className="flex items-center justify-between"><span className="font-code-md text-[11px] uppercase tracking-[0.28em] text-ink/50">04</span><Icon name="tests" size={26} className="text-ink" /></div>
+            <div><div className="font-serif-display text-[28px] leading-none text-ink mb-xs">Test Cases</div><div className="font-body-md text-[13px] text-ink/60">Every case checked</div></div>
           </div>
-          <span className="material-symbols-outlined text-outline-variant hidden md:block">arrow_forward</span>
-          <span className="material-symbols-outlined text-outline-variant md:hidden">arrow_downward</span>
-          <div className="flex flex-col items-center bg-surface border border-outline-variant p-md rounded-lg w-full md:w-1/5">
-            <span className="material-symbols-outlined text-on-surface-variant mb-sm">task_alt</span>
-            <span className="font-label-md text-label-md">Instant Results</span>
+          <div className="hidden md:block w-6 h-px bg-gold/60 shrink-0" />
+          <div className="flex-1 bg-transparent border border-ink/15 rounded-2xl p-md flex flex-col gap-md hover:border-gold transition-colors">
+            <div className="flex items-center justify-between"><span className="font-code-md text-[11px] uppercase tracking-[0.28em] text-ink/50">05</span><Icon name="accepted" size={26} className="text-ink" /></div>
+            <div><div className="font-serif-display text-[28px] leading-none text-ink mb-xs">Instant Results</div><div className="font-body-md text-[13px] text-ink/60">The verdict, per case</div></div>
           </div>
         </div>
       </div>
