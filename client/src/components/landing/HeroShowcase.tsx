@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import WorkspaceWindow from "./WorkspaceWindow";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -40,7 +41,7 @@ export default function HeroShowcase() {
           <div className="w-3 h-3 rounded-full bg-[#28c840]"></div>
           <div className="mx-auto font-code-md text-[11px] uppercase tracking-[0.25em] text-white/50">codepro-workspace</div>
         </div>
-        <img className="w-full h-auto object-cover" alt="IDE Preview" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYVimPjQs73nVl7ypkAplgTyBHjkGmh5pMPvc6kkKSkx5MI9X7Dlwv99NzzT4JTPtpnlee8cvKGd8yb0Zrge9Me7vCWA9qhdwDyhQb_YhGLGeKfz5_Lqfg4p6MvE281xFKqjHbM807U76sMDYKSYgnE5YXKITDNGbUiqUgEXq1hmGrKavhIZZl6CV9SN7NMrJvfUOnusGmNUcZ930MaK92aHi6QL3NgYivmpEJLXk9Xg5WE_XsCp_bWx--XdAtG_6dvPp90EiIlQWr" />
+        <WorkspaceWindow />
       </div>
     </section>
   );
