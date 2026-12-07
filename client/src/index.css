@@ -34,3 +34,13 @@ video {
 .icon-fill {
   font-variation-settings: 'FILL' 1;
 }
+
+/* Custom cursor (see components/CustomCursor.tsx) */
+.cp-cursor-ring, .cp-cursor-dot { display: none; }
+html.has-cursor .cp-cursor-ring, html.has-cursor .cp-cursor-dot {
+  display: block; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; border-radius: 9999px;
+}
+html.has-cursor .cp-cursor-ring { width: 34px; height: 34px; border: 1px solid #B8862B; transition: transform 0.12s ease-out; mix-blend-mode: multiply; }
+html.has-cursor .cp-cursor-dot { width: 6px; height: 6px; background: #B8862B; }
+html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor select { cursor: none; }
+html.has-cursor input, html.has-cursor textarea { cursor: text; }

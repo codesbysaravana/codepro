@@ -1,103 +1,82 @@
-# CodePro - Online Code Execution Engine
+# CodePro
 
-CodePro is a high-performance, full-stack online code execution engine and competitive programming platform. It leverages **Judge0** for secure code execution, **BullMQ** + **Redis** for robust background job processing, and **React** for a seamless user experience.
+CodePro is an online code execution engine and a practice platform on top of it. Code goes through an Express API into a BullMQ queue (Redis), a worker runs it on [Judge0](https://github.com/judge0/judge0), and the verdict comes back to a React client.
 
-## 🚀 Features
+## What it does
 
-- **Robust Code Execution**: Compiles and runs code securely using the Judge0 API.
-- **Asynchronous Processing**: Uses BullMQ and Redis to queue and process code submissions, ensuring the server stays responsive under load.
-- **Real-Time Updates**: Provides real-time execution status and results to the client using Server-Sent Events (SSE) or polling.
-- **Test Case Evaluation**: Supports sample and hidden test cases, providing immediate feedback on correctness (Accepted, Wrong Answer, Time Limit Exceeded, Runtime Error, etc.).
-- **Modern UI/UX**: Built with React, Vite, and Monaco Editor for a rich, IDE-like coding experience in the browser.
+- Runs code in Python, JavaScript and C++ against sample and hidden test cases, with verdicts (Accepted, Wrong Answer, Time Limit, Runtime Error).
+- Queues every run, so the API stays responsive while workers drain the queue.
+- Delivers results by polling or server-sent events.
+- Gives hint-first AI review of a failing solution (see below).
 
-## 🛠️ Technology Stack
-
-### System Architecture
+## Architecture
 
 ```mermaid
 graph TD
-    Client[React Client] <-->|REST API & SSE| Express[Express Server]
-    Express -->|Job Enqueue| Redis[(Redis / BullMQ)]
-    Worker[Worker Process] <-->|Dequeue Jobs| Redis
-    Worker -->|Code Execution| Judge0[Judge0 API]
-    Judge0 -->|Status Polling| Worker
-    Worker -->|Update Job Results| Redis
-    Express <-->|Read/Write| DB[(PostgreSQL / Neon)]
+    Client[React Client] <-->|REST + SSE| Express[Express API]
+    Express -->|enqueue| Redis[(Redis / BullMQ)]
+    Worker[Worker] <-->|dequeue| Redis
+    Worker -->|submit + poll| Judge0[Judge0]
+    Express <--> DB[(PostgreSQL)]
+    Express -->|review| Gemini[Gemini API]
 ```
 
-### Frontend (Client)
-- **Framework**: React 19 + TypeScript + Vite
-- **State Management**: Zustand
-- **Code Editor**: Monaco Editor (`@monaco-editor/react`)
-- **Styling**: Vanilla CSS / modern UI approaches
+1. `POST /run` (auth required) checks the request, then enqueues a job and returns a `job_id`.
+2. A worker (`server/src/worker.ts`) takes the job, sends code and test cases to Judge0 and polls until it finishes.
+3. The worker compares output with the expected output and stores the verdict. The client reads it from `GET /job/:id` or `GET /events`.
 
-### Backend (Server)
-- **Framework**: Node.js + Express + TypeScript
-- **Queue System**: BullMQ + ioredis (Redis)
-- **Code Execution**: Judge0 API
-- **Database**: PostgreSQL (pg), configured to work with Neon serverless Postgres
-- **Architecture**: Modular services including `judge0Service`, `executionService`, and `workerService` for background processing.
+## Keeping the engine up under load
 
-### Infrastructure
-- **Docker**: Containerized backend and frontend components (`docker-compose.yml` included).
+Judge0 is the slow, shared dependency. Three changes protect it and the API. Each is its own commit.
 
-## 📂 Project Structure
+**Idempotency.** The same user, problem, language, mode and code within 30 seconds returns the job already in flight, flagged `deduplicated: true`. The key is a SHA-256 of those fields, claimed in Redis with `SET NX`, so two racing requests cannot both create a job. A double click or a client retry does not run the code twice.
+
+**Backpressure.** Two limits on `POST /run`:
+- A per-user limit of 20 runs per minute (`RUN_RATE_LIMIT_MAX`), with `Retry-After` headers.
+- A queue-depth cap of 200 waiting jobs (`MAX_QUEUE_DEPTH`). Above it the API answers `429` with `Retry-After: 5` and the current depth, instead of letting the queue grow without bound.
+
+**Retries with exponential backoff and full jitter.** A failed job gets up to 3 attempts. The wait before a retry is a random value between 0 and `min(15 s, 1 s x 2^attempt)`. Randomising the whole range spreads retries out, so failed jobs do not all hit Judge0 together. Worker polling of Judge0 also varies by plus or minus 20 percent. A user-code timeout is not retried, since a retry would not change it.
+
+### What has and has not been tested
+
+These three changes were run end to end on a throwaway EC2 instance with Redis, against a **mock Judge0**. That checks the behaviour (deduplication, 429s, retry timing). It is **not a load test** and says nothing about throughput against a real Judge0. A job that times out ends with status `failed` (existing behaviour).
+
+## AI review
+
+The workspace has a Review tab with three levels: a nudge, an approach, a line review. The server calls a Gemini model (`GEMINI_MODEL`, default `gemini-3.5-flash-lite`) with the problem, your code and your last verdict. The prompt forbids a full solution, and code blocks over about 10 lines are stripped from replies. Limits: 10 reviews per user per hour, a daily cap of 200 (`REVIEW_DAILY_CAP`), code cut to 8000 characters, output capped at 700 tokens. The key (`GEMINI_API_KEY`) lives only in the server environment. Without it the endpoint returns a stub.
+
+## Stack
+
+- Client: React 19, TypeScript, Vite, Zustand, Monaco Editor, Tailwind.
+- Server: Node.js, Express, TypeScript, BullMQ and ioredis, PostgreSQL (Neon-compatible), Judge0.
+- Docker Compose file included.
+
+## Configuration
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `PORT` | API port | 5000 |
+| `DATABASE_URL` | PostgreSQL | none |
+| `JWT_SECRET` | Token signing. Set it in production. | dev fallback |
+| `REDIS_URL` or `REDIS_HOST` / `REDIS_PORT` | Redis | 127.0.0.1:6379 |
+| `JUDGE0_CLOUD_URL`, `RAPIDAPI_KEY`, `RAPIDAPI_HOST` | Judge0 | RapidAPI URL |
+| `MAX_QUEUE_DEPTH` | Queue cap before 429 | 200 |
+| `RUN_RATE_LIMIT_MAX` | Runs per user per minute | 20 |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `REVIEW_DAILY_CAP` | AI review | none, `gemini-3.5-flash-lite`, 200 |
+
+## Project structure
 
 ```
-CodePro/
-├── client/                 # React frontend application
-│   ├── src/                # Frontend source code (components, store, styles)
-│   ├── index.html          # Entry HTML
-│   ├── package.json        # Frontend dependencies
-│   └── vite.config.ts      # Vite configuration
-├── server/                 # Express backend application
-│   ├── src/                # Backend source code
-│   │   ├── config/         # App configuration & constants
-│   │   ├── controllers/    # Route controllers
-│   │   ├── services/       # Core logic (Judge0 integration, BullMQ worker)
-│   │   ├── routes/         # API routes
-│   │   ├── utils/          # Storage, SSE helpers
-│   │   ├── index.ts        # Express server entry point
-│   │   └── worker.ts       # Standalone worker process for BullMQ
-│   ├── package.json        # Backend dependencies
-│   └── Dockerfile          # Backend Docker config
-├── docker-compose.yml      # Docker compose configuration for local deployment
-└── README.md               # This file
+client/   React app (pages, components, store)
+server/   Express API and worker
+  src/config/       constants and queue setup
+  src/controllers/  route handlers
+  src/services/     Judge0, worker, execution, review
+  src/utils/        backoff, idempotency, SSE, cleanup
+docs/production/    dashboard screenshots
 ```
 
-## ⚙️ How It Works
-
-```mermaid
-sequenceDiagram
-    participant User as React Client
-    participant API as Express Server
-    participant Queue as Redis (BullMQ)
-    participant Worker as Worker Process
-    participant Judge0 as Judge0 API
-
-    User->>API: 1. Submit Code + Test Cases
-    API->>Queue: 2. Enqueue Job
-    API-->>User: Return Job ID
-    User->>API: 3. Connect to SSE (Server-Sent Events)
-    Queue->>Worker: 4. Dequeue and Process Job
-    Worker->>Judge0: 5. Submit Execution Payload
-    Judge0-->>Worker: Return Execution Token
-    loop Polling
-        Worker->>Judge0: 6. Poll Execution Status
-        Judge0-->>Worker: Return Status Data
-    end
-    Worker->>Worker: 7. Evaluate against Test Cases
-    Worker->>Queue: 8. Update Job Status & Results
-    API->>User: 9. Stream Results via SSE
-```
-
-1. **Submission**: The user writes code in the Monaco Editor and submits it.
-2. **Queueing**: The frontend sends the payload to the backend, which enqueues a job in BullMQ (backed by Redis) and returns a unique `jobId`.
-3. **Execution**: A background worker (running `server/src/worker.ts`) picks up the job, formats the payload (including test cases), and submits it to the Judge0 API.
-4. **Polling Judge0**: The worker polls Judge0 for the execution status. Once complete, it evaluates the stdout against expected outputs (test cases).
-5. **Result Delivery**: The job is marked as complete in Redis, and the backend delivers the results to the client via SSE (or polling).
-
-## 🚀 Getting Started
+## Getting started
 
 ### Prerequisites
 - Node.js (v18+)
@@ -132,7 +111,7 @@ docker-compose up --build
 ```
 This will start the backend (API + Worker) and frontend (served via Nginx) containers.
 
-## 🟢 Running in production
+## Running in production
 
 This engine runs inside **CodePro**, a college placement coding platform operated by St. Joseph's Placements. The dashboard below is CodePro's — it monitors the engine live in production.
 

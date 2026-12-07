@@ -5,8 +5,8 @@ const links: [string, string][] = [
   ["Product", "/"],
   ["Docs", "/docs"],
   ["API", "/docs"],
-  ["GitHub", "#"],
-  ["Discord", "/community"],
+  ["GitHub", "https://github.com/codesbysaravana/codepro"],
+  ["Community", "/community"],
   ["Contact", "#"],
 ];
 
@@ -18,11 +18,14 @@ export default function LandingFooter() {
           Write it. <span className="text-gold-soft italic">Run it.</span> Get the verdict.
         </p></div>
         <nav className="flex flex-wrap md:flex-col gap-x-lg gap-y-sm md:items-end">
-          {links.map(([label, to]) => (
-            <Link key={label} to={to} className="font-code-md text-[11px] uppercase tracking-[0.28em] text-background/60 hover:text-gold-soft transition-colors">
-              {label}
-            </Link>
-          ))}
+          {links.map(([label, to]) => {
+            const cls = "font-code-md text-[11px] uppercase tracking-[0.28em] text-background/60 hover:text-gold-soft transition-colors";
+            return to.startsWith("http") ? (
+              <a key={label} href={to} target="_blank" rel="noreferrer" className={cls}>{label}</a>
+            ) : (
+              <Link key={label} to={to} className={cls}>{label}</Link>
+            );
+          })}
         </nav>
       </div>
       <div className="max-w-container-max mx-auto px-lg mt-xl flex justify-between font-code-md text-[10px] uppercase tracking-[0.28em] text-background/40">

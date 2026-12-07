@@ -14,7 +14,6 @@ export default function LandingNavbar() {
             <Link to="/problems" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">Problems</Link>
             <Link to="/workspace" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">Compiler</Link>
             <Link to="/ai" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">AI Assistant</Link>
-            <Link to="/pricing" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">Pricing</Link>
             <Link to="/docs" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">Docs</Link>
             <Link to="/community" className="font-code-md text-[11px] uppercase tracking-[0.22em] text-on-surface-variant hover:text-ink transition-colors duration-200">Community</Link>
           </div>
