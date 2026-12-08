@@ -1,3 +1,14 @@
+<p align="center">
+  <img src="docs/assets/banner.png" alt="CodePro: Write it. Run it. Get the verdict." width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/codesbysaravana/codepro/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/codesbysaravana/codepro/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-B8862B"></a>
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-0E0C09?logo=typescript&logoColor=E8D3A0">
+  <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-0E0C09">
+</p>
+
 # CodePro
 
 CodePro is an online code execution engine and a practice platform on top of it. Code goes through an Express API into a BullMQ queue (Redis), a worker runs it on [Judge0](https://github.com/judge0/judge0), and the verdict comes back to a React client.
@@ -9,7 +20,23 @@ CodePro is an online code execution engine and a practice platform on top of it.
 - Delivers results by polling or server-sent events.
 - Gives hint-first AI review of a failing solution (see below).
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/assets/workspace-window.png" alt="The CodePro workspace: problem, editor and per-case verdict pipeline" width="100%">
+</p>
+<p align="center"><sub>The workspace window on the landing page. The run shown is a sample.</sub></p>
+
+<p align="center">
+  <img src="docs/assets/docs.png" alt="The in-app engine docs page" width="100%">
+</p>
+<p align="center"><sub>The in-app docs page. Every number on it is a constant in the source.</sub></p>
+
 ## Architecture
+
+<p align="center">
+  <img src="docs/assets/architecture.png" alt="Request flow: client, Express API, Redis and BullMQ, worker, Judge0, with PostgreSQL and Gemini beside the API" width="100%">
+</p>
 
 ```mermaid
 graph TD
@@ -91,7 +118,7 @@ Make sure you are in the project root (`CodePro`).
 ```bash
 cd server
 npm install
-# Create a .env file based on environment requirements (Redis URL, Judge0 URL, DB connection)
+cp ../.env.example .env   # then fill in DATABASE_URL, Redis and Judge0 settings
 npm run dev
 # In a separate terminal, start the worker
 npm run dev:worker
@@ -133,3 +160,15 @@ As of the screenshots taken on **18 October 2026**:
 
 [![Judge Engine — API latency and infrastructure](docs/production/judge_engine_latency_infra.png)](https://grafana.stjosephsplacements.in/public-dashboards/b65e72b16769417c803e9001efa06da8)
 *Judge Engine section: API request rate, p95 latency, CPU, memory, and Nginx active connections.*
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, read [SECURITY.md](SECURITY.md) first.
+
+## License
+
+[MIT](LICENSE) (c) 2026 Saravana Priyan.
+
+## Author
+
+Built by **Saravana Priyan**. Email: [c.saravanapriyan@gmail.com](mailto:c.saravanapriyan@gmail.com) · GitHub: [@codesbysaravana](https://github.com/codesbysaravana)
