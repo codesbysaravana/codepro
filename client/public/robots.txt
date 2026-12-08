@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /workspace
+Disallow: /login
+Disallow: /signup
