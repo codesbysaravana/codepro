@@ -3,3 +3,4 @@ Allow: /
 Disallow: /workspace
 Disallow: /login
 Disallow: /signup
+Sitemap: https://codepro-green.vercel.app/sitemap.xml
