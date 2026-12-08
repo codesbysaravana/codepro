@@ -1,6 +1,12 @@
 {
   "name": "execEngineBackend",
   "version": "1.0.0",
+  "author": "Saravana Priyan <c.saravanapriyan@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codesbysaravana/codepro.git"
+  },
   "type": "module",
   "main": "dist/index.js",
   "scripts": {

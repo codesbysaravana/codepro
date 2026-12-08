@@ -1,6 +1,12 @@
 {
   "name": "codepro-root",
   "version": "1.0.0",
+  "author": "Saravana Priyan <c.saravanapriyan@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codesbysaravana/codepro.git"
+  },
   "private": true,
   "scripts": {
     "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\" \"npm run dev:worker\"",
